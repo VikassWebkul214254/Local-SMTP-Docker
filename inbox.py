@@ -229,7 +229,7 @@ class InboxUI(BaseHTTPRequestHandler):
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Security-Policy", PREVIEW_CSP if preview else
-                         "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; "
+                         "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; "
                          "connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         if filename:
             self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
