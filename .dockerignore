@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.txt
+!inbox.py
+!index.html
+!inbox.js
+!test_inbox.py
+!healthcheck.py

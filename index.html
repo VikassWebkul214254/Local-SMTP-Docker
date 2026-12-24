@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Inbox</title>
+<style>
+* {box-sizing:border-box}
+:root {font:15px/1.5 system-ui,sans-serif;color:#1c2b42;background:#f3f6fa;--line:#dfe5ed;--muted:#5c6e84;--blue:#215bc8}
+body {margin:0}
+button,input {font:inherit;color:inherit}
+button {cursor:pointer;background:none;border:0}
+header,.row,.status,nav {display:flex;align-items:center;gap:12px}
+header {height:76px;background:white;padding:0 4vw;border-bottom:1px solid var(--line)}
+h1,h2,p {margin:0}
+h1 {font-size:20px;letter-spacing:-.7px}
+.logo {width:36px;background:var(--blue);border-radius:10px;padding:7px;color:white}
+.status {margin-left:auto;color:#077054;font-size:13px;gap:7px}
+.status:before {content:"";width:8px;height:8px;background:currentColor;border-radius:100%}
+.off {color:#af4411}
+code {font-size:13px;background:#f1f5fa;padding:6px 10px;color:#40506a;border-radius:6px}
+main {display:grid;grid-template-columns:minmax(295px,32%) minmax(0,1fr);margin:4vh auto;width:92vw;max-width:1400px;
+height:calc(92vh - 76px);min-height:435px;background:white;border-radius:16px;overflow:hidden;
+border:1px solid var(--line);box-shadow:0 6px 22px #13274707}
+aside {border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tools {padding:20px}
+.tools strong {font-size:17px}
+#count {font-size:12px;padding:1px 8px;border-radius:8px;color:var(--blue);background:#ebf1ff}
+input {padding:9px 12px;width:100%;border:1px solid #ccd5e2;border-radius:7px;margin-top:16px;font-size:14px}
+#list,article {overflow:auto}
+#list button {width:100%;text-align:left;padding:17px 20px;border-top:1px solid var(--line)}
+#list button:hover {background:#f6f9fa}
+#list button[aria-current=true] {background:#ebf2ff;box-shadow:inset 3px 0 var(--blue)}
+#list strong,#list small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small,time,dt,#empty,#list p {color:var(--muted);font-size:13px}
+time {margin-left:auto;white-space:nowrap;font-size:12px}
+#list small {margin-top:4px}
+#list p {padding:12px 20px}
+article {padding:clamp(18px,2.3vw,34px);overflow-wrap:anywhere}
+#detail {min-height:100%;display:flex;flex-direction:column}
+#preview {display:block;width:100%;flex:1 0 270px;border:1px solid var(--line);background:#fff;
+border-radius:9px;margin-top:16px}
+#expand {display:flex;align-items:center;gap:5px;color:var(--blue)}
+#expand svg {width:15px;height:15px}
+body.expanded article {position:fixed;inset:0;background:white;z-index:2;padding:12px 18px 18px}
+body.expanded #detail {height:100%}
+body.expanded dl,body.expanded h2 {display:none}
+body.expanded #preview {margin-top:10px}
+h2 {font-size:clamp(22px,2vw,30px);letter-spacing:-.6px;line-height:1.25}
+dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 20px;font-size:14px;margin:16px 0 18px}
+dd {margin:0}
+nav {gap:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button,nav a {font-weight:550;font-size:13px;color:var(--muted);padding:9px 0;border-bottom:2px solid transparent}
+nav button[aria-pressed=true] {color:var(--blue);border-color:var(--blue)}
+nav a {margin-left:auto;color:var(--blue);text-decoration:none}
+pre {white-space:pre-wrap;font:inherit;line-height:1.75;margin:26px 0}
+pre.source {font:13px/1.7 monospace;background:#f5f8fc;border-radius:10px;padding:18px}
+#empty {margin:12vh auto;text-align:center}
+#empty strong {display:block;font-size:19px;color:#1c2b42;margin-bottom:6px}
+#warning {color:#af4411;margin:12px 0}
+[hidden] {display:none!important}
+@media(max-width:760px){
+ header {height:62px;gap:8px}header code {display:none}
+ main {grid-template-columns:100%;grid-template-rows:auto auto;min-height:70vh;height:auto;margin:16px auto}
+ aside {border:0;border-bottom:1px solid var(--line)}#list {max-height:190px}
+ .tools {display:flex;gap:16px;align-items:center;padding:13px 16px}
+ input {margin:0;min-width:0} nav {gap:0 12px}nav a {margin:0}
+ #preview {flex-basis:58vh} #detail {min-height:0}
+ #expand span {display:none} #expand svg {width:18px;height:18px}
+ body.expanded #preview {flex-basis:0}
+}
+</style>
+<header>
+  <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>
+  </svg>
+  <h1>Local Inbox</h1>
+  <span class="status" id="status" role="status">Connecting</span>
+  <code>SMTP 127.0.0.1:{{SMTP_PORT}}</code>
+</header>
+<main>
+  <aside>
+    <div class="tools">
+      <div class="row"><strong>Inbox</strong><span id="count">0</span></div>
+      <input id="search" type="search" aria-label="Search messages" placeholder="Search subject or address">
+    </div>
+    <div id="list"></div>
+  </aside>
+  <article>
+    <div id="empty"><strong>Waiting for mail</strong>Send a test message to SMTP 127.0.0.1:{{SMTP_PORT}}.</div>
+    <section id="detail" hidden>
+      <h2 id="subject" dir="auto"></h2>
+      <dl>
+        <dt>Mail from</dt><dd id="sender"></dd>
+        <dt>Recipients</dt><dd id="recipients"></dd>
+        <dt>Received</dt><dd id="received"></dd>
+        <dt id="fileLabel">Attachments</dt><dd id="files"></dd>
+      </dl>
+      <nav aria-label="Message views">
+        <button data-view="preview">Preview</button>
+        <button data-view="text">Text</button>
+        <button data-view="html">HTML source</button>
+        <button data-view="headers">Headers</button>
+        <a id="download" download>Save .eml</a>
+        <button id="expand" hidden aria-label="Expand preview" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8">
+            <path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/>
+          </svg>
+          <span>Expand</span>
+        </button>
+      </nav>
+      <p id="warning" hidden></p>
+      <iframe id="preview" title="Email preview" sandbox="" referrerpolicy="no-referrer" hidden></iframe>
+      <pre id="body" dir="auto"></pre>
+    </section>
+  </article>
+</main>
+<script src="/inbox.js"></script>
+</html>

@@ -1,0 +1,18 @@
+services:
+  inbox:
+    build: .
+    ports:
+      - "127.0.0.1:${INBOX_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${INBOX_WEB_PORT:-8025}:8025"
+    environment:
+      INBOX_SMTP_PORT: "${INBOX_SMTP_PORT:-1025}"
+      INBOX_WEB_PORT: "${INBOX_WEB_PORT:-8025}"
+    volumes:
+      - inbox_data:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  inbox_data: {}
